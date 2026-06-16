@@ -1,0 +1,9 @@
+
+streamlit
+vectorbt
+yfinance
+pandas
+numpy
+plotly
+python-dotenv
+requests

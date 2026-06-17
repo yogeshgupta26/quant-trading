@@ -2,11 +2,12 @@ import pandas as pd
 import yfinance as yf
 
 
-def get_data(symbol, period="1y"):
+def get_data(symbol,   period="30d",   interval="5m"):
 
     df = yf.download(
         symbol,
         period=period,
+        interval=interval,
         auto_adjust=True,
         progress=False
     )

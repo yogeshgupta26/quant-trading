@@ -8,7 +8,10 @@ import streamlit as st
 
 from data.market_data import get_data
 
-from strategies.ema_strategy import (
+# from strategies.ema_strategy import (
+#     generate_signals
+# )
+from strategies.scalping_strategy import (
     generate_signals
 )
 
@@ -25,9 +28,52 @@ symbol = st.text_input(
     "RELIANCE.NS"
 )
 
+timeframe = st.selectbox(
+    "Timeframe",
+    [
+        "1m",
+        "5m",
+        "15m",
+        "30m",
+        "1h",
+        "1d"
+    ]
+)
+
+period = st.selectbox(
+    "Period",
+    [
+        "1d",
+        "5d",
+        "1mo",
+        "3mo",
+        "1y"
+    ]
+)
+strategy = st.selectbox(
+    "Strategy",
+    [
+        "EMA",
+        "ORB",
+        "30m",
+        "1h",
+        "1d"
+    ]
+)
+strategy = st.selectbox(
+    "Strategy",
+    [
+        "EMA",
+        "ORB",
+        "VWAP",
+        "SCALPING",
+        "SUPERTREND"
+    ]
+)
+
 if st.button("Run"):
 
-    df = get_data(symbol)
+    df = get_data(symbol, period=period, interval=timeframe)
     entries, exits = generate_signals(df)
 
     pf = run_backtest(

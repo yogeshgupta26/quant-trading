@@ -2,7 +2,9 @@ import pandas as pd
 import vectorbt as vbt
 
 
-def generate_signals(df):
+def generate_signals(df, fast=9, slow=21):
+    if fast >= slow:
+        raise ValueError("fast must be less than slow for EMA crossover strategy")
 
     close = df["Close"]
     if isinstance(close, pd.DataFrame):
@@ -17,18 +19,18 @@ def generate_signals(df):
     if close.empty:
         raise ValueError("Close price series is empty after dropping NaN values.")
 
-    ema20 = vbt.MA.run(close, 20).ma
-    ema50 = vbt.MA.run(close, 50).ma
+    ema_fast = vbt.MA.run(close, fast).ma
+    ema_slow = vbt.MA.run(close, slow).ma
 
     # If vectorbt returns single-column DataFrames, squeeze them into Series first.
-    ema20 = ema20.squeeze()
-    ema50 = ema50.squeeze()
+    ema_fast = ema_fast.squeeze()
+    ema_slow = ema_slow.squeeze()
 
     # Align EMA outputs so labels match before comparison.
-    ema20, ema50 = ema20.align(ema50, join="inner")
+    ema_fast, ema_slow = ema_fast.align(ema_slow, join="inner")
 
-    entries = (ema20 > ema50).fillna(False).astype(bool)
-    exits = (ema20 < ema50).fillna(False).astype(bool)
+    entries = (ema_fast > ema_slow).fillna(False).astype(bool)
+    exits = (ema_fast < ema_slow).fillna(False).astype(bool)
 
     entries = entries.reindex(close.index, fill_value=False)
     exits = exits.reindex(close.index, fill_value=False)
